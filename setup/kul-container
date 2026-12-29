@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
+"""Offline execution of DualTract's two pinned KUL images using Bubblewrap."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+
+from rootless import GPU, MSBP, LOCK, IMAGES, sha
+
+
+def image(root, name):
+    tag, = [t for t in IMAGES if t.split('/')[1].split(':')[0] == name]
+    digest = IMAGES[tag]
+    fs = root / 'rootless' / digest
+    cache = root / 'images' / name
+    manifest = cache / 'manifest.json'
+    if sha(manifest) != digest or not (fs / 'usr').is_dir():
+        raise ValueError(f'Run setup.sh --rootless for {name}')
+    config_id = json.loads(manifest.read_text())['config']['digest'].removeprefix('sha256:')
+    config = (cache / config_id).read_bytes()
+    if hashlib.sha256(config).hexdigest() != config_id:
+        raise ValueError('Image configuration changed')
+    return fs, json.loads(config)['config']
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('name', choices=[GPU, MSBP])
+    parser.add_argument('action', help='id, check or run')
+    parser.add_argument('args', nargs=argparse.REMAINDER)
+    options = parser.parse_args()
+    root = Path(os.environ['DUALTRACT_ROOT']).resolve()
+    fs, config = image(root, options.name)
+    gpu = options.name == GPU
+    overlay = root / 'rootless' / sha(LOCK)
+    if gpu and not (overlay / 'torch/__init__.py').is_file():
+        raise ValueError('Missing CUDA overlay')
+    bwrap = shutil.which('bwrap')
+    if not bwrap:
+        raise ValueError('No Bubblewrap executable')
+    if options.action == 'id':
+        # Include the overlay lock in the effective image identity for resume.
+        identity = fs.name + (overlay.name if gpu else '')
+        print('sha256:' + hashlib.sha256(identity.encode()).hexdigest())
+        return
+    cmd = [bwrap, '--unshare-all', '--die-with-parent', '--new-session', '--clearenv',
+           '--ro-bind', str(fs), '/', '--dev', '/dev', '--proc', '/proc',
+           '--tmpfs', '/tmp', '--tmpfs', '/dev/shm']
+    env = dict(s.split('=', 1) for s in config['Env'])
+    threads = str(min(6, max(1, int(os.environ.get('DUALTRACT_KUL_CORES', 6)))))
+    env.update(HOME='/root' if gpu else '/tmp', USER='dualtract', LOGNAME='dualtract', TMPDIR='/tmp',
+               PYTHONDONTWRITEBYTECODE='1', PYTHONUNBUFFERED='1', OMP_NUM_THREADS=threads,
+               ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=threads, OPENBLAS_NUM_THREADS='1',
+               MKL_NUM_THREADS='1')
+    if gpu:
+        cmd += ['--ro-bind', str(overlay), '/tmp/torch-overlay', '--ro-bind', '/sys', '/sys']
+        env['PYTHONPATH'] = '/tmp/torch-overlay'
+        env['CUDA_VISIBLE_DEVICES'] = '0'
+        for dev in ['/dev/nvidia0', '/dev/nvidiactl', '/dev/nvidia-uvm', '/dev/nvidia-uvm-tools']:
+            if Path(dev).exists():
+                cmd += ['--dev-bind', dev, dev]
+        libs = Path('/usr/lib/x86_64-linux-gnu')
+        for lib in ['libcuda.so.1', 'libnvidia-ml.so.1', 'libnvidia-ptxjitcompiler.so.1',
+                    'libnvidia-nvvm.so.4', *[p.name for p in libs.glob('libnvidia-gpucomp.so.*')]]:
+            if (libs / lib).exists():
+                cmd += ['--ro-bind', str((libs / lib).resolve()), '/tmp/drivers/' + lib]
+        env['LD_LIBRARY_PATH'] = '/tmp/drivers:' + env.get('LD_LIBRARY_PATH', '')
+    for key, value in env.items():
+        cmd += ['--setenv', key, value]
+    if options.action == 'check':
+        cwd = config['WorkingDir'] or '/'
+        entry = (['python3', '-c', 'import torch; print(torch.__version__, torch.cuda.get_device_name(0)); '
+                  'assert torch.ones(8,device="cuda").sum().item()==8'] if gpu else
+                 ['/bin/bash', '-ec', 'id -un && recon-all -version && which segmentSF_T1.sh '
+                  '&& which segmentBS.sh && multiscalebrainparcellator_bidsapp_entrypointscript --help >/dev/null'])
+    elif options.action == 'run' and len(options.args) >= 2:
+        src, dest = (Path(v).resolve(strict=True) for v in options.args[:2])
+        work = Path(os.environ['DUALTRACT_KUL_WORK']).resolve(strict=True)
+        if (any(not p.is_dir() or work not in p.parents for p in (src, dest))
+                or src == dest or src in dest.parents or dest in src.parents):
+            raise ValueError('Expected disjoint private input and output directories')
+        cmd += ['--ro-bind', str(src), '/input' if gpu else '/bids_dir',
+                '--bind', str(dest), '/output' if gpu else '/output_dir']
+        if not gpu:
+            cmd += ['--ro-bind', os.environ['FS_LICENSE'], '/bids_dir/code/license.txt']
+        cwd = '/' if gpu else '/output_dir'
+        entry = config['Entrypoint'] + options.args[2:] + (['-np', '-v'] if gpu else [])
+    else:
+        parser.error('Expected id, check, or run INPUT OUTPUT [ARGS...]')
+    os.execv(bwrap, cmd + ['--chdir', cwd, '--'] + entry)
+
+
+if __name__ == '__main__':
+    main()

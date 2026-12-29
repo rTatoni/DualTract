@@ -1,0 +1,5 @@
+#!/bin/sh
+# SPDX-License-Identifier: MPL-2.0
+# DIPY is part of the filters environment.
+set -eu
+exec "$DUALTRACT_ROOT/envs/filters/bin/python" "$DUALTRACT_ROOT/src/KUL_FWT/KUL_FWT_FBC_4TCKs.py" "$@"

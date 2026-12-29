@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MPL-2.0
+# Invented settings. Copy privately and replace the path and example counts.
+version: 1
+method: both
+cores: 4
+preprocessing: historical
+# For extended preprocessing only, HD-BET accepts cuda (default) or cpu.
+# hd_bet_device: cpu
+conversion:
+  profile: dcm2bids
+  # Private JSON with a descriptions list, one entry per requested role.
+  # Example entry {"id":"t1","datatype":"anat","suffix":"T1w","criteria":{"SeriesDescription":"Example native T1"}}
+  # Match exact SeriesDescription, ProtocolName or integer SeriesNumber.
+  # Use dwi/dwi, fmap/epi (or dwi/dwi for reverse DWI), anat/T1w, anat/T2w or anat/FLAIR.
+  config: REPLACE_ME/dcm2bids.json  # Relative to this file, or an absolute path
+paired_acquisition: required
+# Empty rules use role defaults. Supply exact labels to narrow selection.
+series:
+  t1: {description: "Example native T1"}
+  dwi: {protocol_name: "Example DWI AP"}
+  reverse: {protocol_name: "Example b0 PA"}
+tractseg:
+  fibers: 5000  # Per bundle
+# Optional checks against the built-in pairs in tractography/kul_bundles.py.
+# Select bundles on the command line. KUL also accepts native IDs directly.
+bundle_pairs:
+  CST_left: CST_LT
+  CST_right: CST_RT
+  AF_left: AF_all_LT
+kul:
+  # wm_gm_csf requires b0 and at least two diffusion shells.
+  # Select wm_csf explicitly for a two-tissue fit with b0 and at least one shell.
+  tissue_model: wm_gm_csf
+  tracking_mode: 1  # Bundle-specific tracking
+  # List only additional required acquisitions for this KUL protocol.
+  # Available roles are t1_pre, t1ce, t2 and flair.
+  anatomy:
+    t1ce: {description: "Example postcontrast T1"}
+    t2: {}
+    flair: {}
+  # Optional overrides per KUL ID. Other bundles use the catalogue defaults.
+  counts:
+    CST_LT: 10000
+    CST_RT: 12000
+    DRT_RT: 8000

@@ -1,0 +1,70 @@
+# Keep all patient data under private/ or outside this checkout.
+# DICOM files can have arbitrary names and no extension.
+private/
+[Dd][Ii][Cc][Oo][Mm]/
+[Dd][Ii][Cc][Oo][Mm][Dd][Ii][Rr]
+[Bb][Ii][Dd][Ss]/
+sub-*/
+/scans/
+/exam/
+/data/
+/datasets/
+/outputs/
+/results/
+
+# Imaging data, tractograms and gradients outside those directories
+*.[Dd][Cc][Mm]
+*.[Ii][Mm][Aa]
+*.[Dd][Ii][Cc][Oo][Mm]
+*.[Nn][Ii][Ii]
+*.[Nn][Ii][Ii].[Gg][Zz]
+*.mif
+*.mif.gz
+*.mgh
+*.mgz
+*.nrrd
+*.nhdr
+*.tck
+*.trk
+*.sz
+*.bval
+*.bvals
+*.bvec
+*.bvecs
+
+# Local protocols, scan metadata and run records
+protocol.yaml
+protocol.yml
+dcm2bids.json
+anatomy.json
+dwi.json
+reverse_b0.json
+T1w.json
+sub-*.json
+processing.json
+case.json
+status.json
+*.complete.json
+*.log
+*.log.*
+
+# Local credentials and FreeSurfer licence keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.license
+[Ll][Ii][Cc][Ee][Nn][Ss][Ee].txt
+
+# Local tooling and Python build products
+/.aws/
+/.codex/
+/.agents/
+/.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+/build/
+/dist/

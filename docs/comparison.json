@@ -1,0 +1,35 @@
+{
+  "b0_sha256": "d7ae947e6e2b772007f4958989ebdecd9374b0cb64322d698c1f332f4f192cf3",
+  "kul": {
+    "left": {
+      "count": 4858,
+      "median_mm": 125.53285217285156,
+      "voxels": 5026,
+      "sha256": "fca1bb6e22c9507f5d447b0341fb7babfe46537db2f56019ea9d4a75f92f812f"
+    },
+    "right": {
+      "count": 4854,
+      "median_mm": 117.98463439941406,
+      "voxels": 5078,
+      "sha256": "f4b9684655195b9aa5b842927a0cc0bc7bf6fbf25cf2c3a62fb7956dfc16bd48"
+    }
+  },
+  "tractseg": {
+    "left": {
+      "count": 5000,
+      "median_mm": 101.92051696777344,
+      "voxels": 2485,
+      "sha256": "fef46447327f94d5e8a83145a4e2c1db18c234cbd5a302e935b6b812eb1a3a6c"
+    },
+    "right": {
+      "count": 4297,
+      "median_mm": 95.64767456054688,
+      "voxels": 1740,
+      "sha256": "bc5929bd4144e6e7cf3361cf47e9cb304597aa59bf4b7c3879629ab56c9e9910"
+    }
+  },
+  "voxel_dice": {
+    "left": 0.5157768606044468,
+    "right": 0.35523613963039014
+  }
+}

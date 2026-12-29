@@ -1,0 +1,44 @@
+# In Settings → Pages, select GitHub Actions as the publishing source.
+# Run this workflow from Actions for the first publication and each update.
+# If the Pages URL changes, update the [cst-viewer] reference in README.md.
+name: Publish DualTract viewer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: viewer-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Package only the standalone viewer
+        run: |
+          test -s docs/cst-viewer.html
+          test ! -L docs/cst-viewer.html
+          mkdir _site
+          cp docs/cst-viewer.html _site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

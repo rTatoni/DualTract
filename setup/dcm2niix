@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MPL-2.0
+# dcm2niix 1.0.20261029 prints its version and exits 3 on Linux.
+# Normalize just that exact probe. Propagate every conversion status unchanged.
+tool="${DUALTRACT_ROOT:?Source activate.sh first}/envs/imaging/bin/dcm2niix"
+if [[ $# == 1 && $1 == --version ]]; then
+    message=$("$tool" "$@")
+    status=$?
+    printf '%s\n' "$message"
+    if [[ $status == 3 && $message == *v1.0.20261029* ]]; then
+        exit 0
+    fi
+    exit "$status"
+fi
+exec "$tool" "$@"

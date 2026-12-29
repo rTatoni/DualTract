@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dualtract"
+authors = [{name = "Riccardo Tatoni"}]
+version = "0.1.0"
+description = "DualTract reconstructs white matter bundles from diffusion MRI with KUL and TractSeg"
+license = "MPL-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "nibabel>=5", "pydicom>=2.4", "PyYAML>=6"]
+
+[project.scripts]
+dualtract = "tractography.cli:main"
+
+[tool.setuptools]
+packages = ["tractography"]

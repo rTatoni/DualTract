@@ -1,0 +1,18 @@
+{
+  "umoci_0.4.7+ds-4_amd64.deb": [
+    "https://archive.ubuntu.com/ubuntu/pool/universe/u/umoci/umoci_0.4.7+ds-4_amd64.deb",
+    "fa84af91f6ca20630bf1aa83392423a59b54ff5e95bcab9ba3aff13d5ef666b2"
+  ],
+  "torch.whl": [
+    "https://download-r2.pytorch.org/whl/cu113/torch-1.10.2%2Bcu113-cp36-cp36m-linux_x86_64.whl",
+    "bb3a9405184c78f041c83e1483a239986794009f531f94ad53173bdb71e3c35f"
+  ],
+  "typing_extensions.whl": [
+    "https://files.pythonhosted.org/packages/45/6b/44f7f8f1e110027cf88956b59f2fad776cca7e1704396d043f89effd3a0e/typing_extensions-4.1.1-py3-none-any.whl",
+    "21c85e0fe4b9a155d0799430b0ad741cdce7e359660ccbd8b530613e8df88ce2"
+  ],
+  "dataclasses.whl": [
+    "https://files.pythonhosted.org/packages/fe/ca/75fac5856ab5cfa51bbbcefa250182e50441074fdc3f803f6e76451fab43/dataclasses-0.8-py3-none-any.whl",
+    "0201d89fa866f68c8ebd9d08ee6ff50c0b255f8ec63a71c16fda7af82bb887bf"
+  ]
+}

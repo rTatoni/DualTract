@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MPL-2.0
+version: 1
+method: both
+cores: 8
+tractseg: {fibers: 5000}
+bundle_pairs: {CST_left: CST_LT, CST_right: CST_RT}
+kul:
+  graft_mask: initial_freesurfer
+  tissue_model: wm_gm_csf
+  tracking_mode: 1
+  anatomy: {t1ce: {}, t2: {}, flair: {}}
+  counts: {CST_LT: 5000, CST_RT: 5000}
